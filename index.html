@@ -243,6 +243,21 @@
             opacity: 0.92;
         }
 
+        .project-card.not-delivered {
+            border: 3px solid #6c757d;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            opacity: 0.75;
+        }
+
+        .project-card.not-delivered .student-avatar {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            opacity: 0.7;
+        }
+
+        .project-card.not-delivered .student-name {
+            color: #6c757d;
+        }
+
         @keyframes cardEntry {
             from {
                 opacity: 0;
@@ -263,6 +278,8 @@
         .project-card:nth-child(7) { animation-delay: 0.7s; }
         .project-card:nth-child(8) { animation-delay: 0.8s; }
         .project-card:nth-child(9) { animation-delay: 0.9s; }
+        .project-card:nth-child(10) { animation-delay: 1.0s; }
+        .project-card:nth-child(11) { animation-delay: 1.1s; }
 
         .project-card::before {
             content: '';
@@ -287,6 +304,11 @@
         .project-card.gold-tier:hover {
             border-color: #FFD700;
             box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .project-card.not-delivered:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.2);
         }
 
         .student-avatar {
@@ -499,6 +521,10 @@
                 <span class="legend-badge">🥉</span>
                 <span><strong>Bronze:</strong> Projeto entregue - A melhorar</span>
             </div>
+            <div class="legend-item">
+                <span class="legend-badge">❌</span>
+                <span><strong>Não Entregue:</strong> Projeto não enviado</span>
+            </div>
         </div>
     </section>
 
@@ -524,61 +550,74 @@
         // "gold" = Trabalho 100% completo, nota máxima
         // "silver" = Trabalho completo, não está entre os melhores
         // "bronze" = Trabalho entregue, mas abaixo do esperado
+        // "not-delivered" = Trabalho não foi entregue
         
         const students = [
             {
                 name: "Ana Carolina da Silva Rodrigues",
                 info: "3º TIPAV - Matrícula: 20231100050095",
                 gameUrl: "https://scratch.mit.edu/projects/1192737743",
-                quality: "silver"  // EDITE AQUI: gold, silver ou bronze
+                quality: "silver"
             },
             {
                 name: "Ana Clara Aires de Souza",
                 info: "3º TIPAV - Matrícula: 20231100050079",
                 gameUrl: "https://scratch.mit.edu/projects/1236300312/",
-                quality: "gold"  // EDITE AQUI: gold, silver ou bronze
+                quality: "gold"
             },
             {
                 name: "Ana Luisa Linhares Oliveira",
                 info: "3º TIPAV - Matrícula: 20231100050249",
                 gameUrl: "https://scratch.mit.edu/projects/1160567914/",
-                quality: "gold"  // EDITE AQUI: gold, silver ou bronze
+                quality: "gold"
             },
             {
                 name: "Andryell da Silva Guimarães",
                 info: "3º TIPAV - Matrícula: 20231100050010",
-                gameUrl: "https://scratch.mit.edu/projects/1192737743",
-                quality: "bronze"  // EDITE AQUI: gold, silver ou bronze
+                gameUrl: "https://scratch.mit.edu/projects/1239389497",
+                quality: "bronze"
             },
             {
                 name: "Eduardo Mendanha de Sant'Anna Marques",
                 info: "3º TIPAV - Matrícula: 20231100050036",
                 gameUrl: "https://scratch.mit.edu/projects/1239392029/",
-                quality: "gold"  // EDITE AQUI: gold, silver ou bronze
+                quality: "gold"
             },
             {
                 name: "Francisco Silva Fregonezi",
                 info: "3º TIPAV - Matrícula: 20231100050257",
                 gameUrl: "https://scratch.mit.edu/projects/1206613770",
-                quality: "gold"  // EDITE AQUI: gold, silver ou bronze
+                quality: "gold"
             },
             {
                 name: "Gabrielle Rodrigues Queiroz",
                 info: "3º TIPAV - Matrícula: 20231100050133",
                 gameUrl: "https://scratch.mit.edu/projects/1230173496/",
-                quality: "bronze"  // EDITE AQUI: gold, silver ou bronze
+                quality: "bronze"
+            },
+            {
+                name: "Maria Clara Cesário de Sousa",
+                info: "3º TIPAV - Matrícula: 20231100050184",
+                gameUrl: "#",
+                quality: "not-delivered"
             },
             {
                 name: "Thamyris Vicente Santos Silva",
                 info: "3º TIPAV - Matrícula: 20231100050028",
                 gameUrl: "https://scratch.mit.edu/projects/1160575485",
-                quality: "gold"  // EDITE AQUI: gold, silver ou bronze
+                quality: "gold"
+            },
+            {
+                name: "Thiago Santos Brito",
+                info: "3º TIPAV - Matrícula: 20231100050160",
+                gameUrl: "https://scratch.mit.edu/projects/1230181838",
+                quality: "bronze"
             },
             {
                 name: "Yuri Ataídes e Souza",
                 info: "3º TIPAV - Matrícula: 20231100050230",
                 gameUrl: "https://scratch.mit.edu/projects/1230171925",
-                quality: "silver"  // EDITE AQUI: gold, silver ou bronze
+                quality: "silver"
             }
         ];
 
@@ -595,6 +634,10 @@
             bronze: {
                 badge: "🥉",
                 tier: "bronze-tier"
+            },
+            "not-delivered": {
+                badge: "❌",
+                tier: "not-delivered"
             }
         };
 
@@ -616,12 +659,17 @@
                 const card = document.createElement('div');
                 card.className = `project-card ${config.tier}`;
                 
+                // Se não foi entregue, mostra mensagem em vez do link
+                const linkContent = student.quality === "not-delivered" 
+                    ? '<div class="game-link" style="background: #6c757d; cursor: not-allowed; opacity: 0.6;">Não Entregue</div>'
+                    : `<a href="${student.gameUrl}" target="_blank" class="game-link">Jogar Agora</a>`;
+                
                 card.innerHTML = `
                     <div class="quality-badge ${student.quality}">${config.badge}</div>
                     <div class="student-avatar">${getInitials(student.name)}</div>
                     <h3 class="student-name">${student.name}</h3>
                     <p class="student-info">${student.info}</p>
-                    <a href="${student.gameUrl}" target="_blank" class="game-link">Jogar Agora</a>
+                    ${linkContent}
                 `;
                 
                 grid.appendChild(card);
